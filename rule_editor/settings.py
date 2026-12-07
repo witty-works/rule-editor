@@ -48,10 +48,11 @@ if env("SENTRY_DSN"):
     sentry_sdk.init(
         dsn=env("SENTRY_DSN"),
         release="1.2.30",
-        send_default_pii=True,
+        # sentry-sdk 3 no longer filters local variables by default; this
+        # replaces those with names like "password" or "token" again.
+        data_collection={"stack_frame_variables": {"mode": "denylist"}},
         integrations=[
             DjangoIntegration(
-                transaction_style="url",
                 middleware_spans=True,
                 signals_spans=False,
                 cache_spans=False,
